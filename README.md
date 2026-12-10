@@ -48,6 +48,14 @@ jsDelivr 有缓存，修改后不会立刻生效，通常需要数小时。
 
 ## 已知问题
 
+
+### DNS 污染与 SNI 嗅探
+
+部分国内 DNS 会对被墙域名返回污染地址，例如把 `www.gstatic.com` 解析到某个国内 IP。客户端拿到这个污染 IP 后再发起连接，`cn-ip` 会把它判定为国内地址并走直连，直连到一个并非目标服务器的地址，表现为页面加载失败、搜索结果弹回主页。
+
+脚本开启了 sniffer（`parse-pure-ip: true`、`override-destination: true`），会从 TLS 握手中提取真实域名（SNI），用域名重新匹配规则并发起连接，绕开污染 IP。这是保证 Google 系服务与 Play 商店正常工作的关键。
+
+如果关闭 sniffer，必须同时删掉 `cn-ip` 规则，否则会出现“全局模式正常、规则模式打不开”的现象。
 ### QUIC（UDP 443）处理
 
 脚本默认阻断目标 IP 不在中国大陆网段的 UDP 443 流量。多数节点（尤其是 Cloudflare 上的 vless over WebSocket）不支持 UDP 转发，若放行 QUIC，浏览器会尝试 HTTP/3 连接并长时间等待超时，表现为 Google 搜索卡住、页面回弹或无法打开。

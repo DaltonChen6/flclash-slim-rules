@@ -86,6 +86,17 @@ function main(config) {
       'MATCH,' + GROUP,
     ],
 
+    sniffer: {
+      enable: true,
+      'parse-pure-ip': true,
+      'override-destination': true,
+      sniff: {
+        TLS: { ports: [443, 8443] },
+        HTTP: { ports: [80, 8080, 8880] },
+        QUIC: { ports: [443, 8443] },
+      },
+    },
+
     dns: {
       enable: true,
       ipv6: false,
