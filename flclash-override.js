@@ -87,6 +87,16 @@ function main(config) {
       ipv6: false,
       'enhanced-mode': 'redir-host',
       'default-nameserver': ['223.5.5.5', '119.29.29.29'],
+      'nameserver-policy': {
+        '+.google.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.google.com.hk': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.googleapis.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.gstatic.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.youtube.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.googlevideo.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.googleusercontent.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+        '+.ggpht.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+      },
       nameserver: [
         'https://doh.pub/dns-query',
         'https://dns.alidns.com/dns-query',
