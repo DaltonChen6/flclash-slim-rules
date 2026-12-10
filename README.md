@@ -17,10 +17,11 @@
 | 顺序 | 规则 | 出口 | 作用 |
 | --- | --- | --- | --- |
 | 1-4 | `IP-CIDR` 本机与私有网段 | DIRECT | 访问路由器、局域网设备不绕代理 |
-| 5 | `DOMAIN-SUFFIX,opencode.ai` | DIRECT | 指定域名强制直连 |
-| 6 | `RULE-SET,cn-domain` | DIRECT | 国内域名直连 |
-| 7 | `RULE-SET,cn-ip` | DIRECT | 国内 IP 直连 |
-| 8 | `MATCH,PROXY` | PROXY | 其余全部走节点 |
+| 5 | `AND` 拦截 UDP 443 | REJECT | 阻断境外 QUIC，让应用回退 TCP |
+| 6 | `DOMAIN-SUFFIX,opencode.ai` | DIRECT | 指定域名强制直连 |
+| 7 | `RULE-SET,cn-domain` | DIRECT | 国内域名直连 |
+| 8 | `RULE-SET,cn-ip` | DIRECT | 国内 IP 直连 |
+| 9 | `MATCH,PROXY` | PROXY | 其余全部走节点 |
 
 规则数据来源：[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)，由 mihomo 官方团队维护，每日自动构建。
 
@@ -46,6 +47,18 @@ https://cdn.jsdelivr.net/gh/DaltonChen6/flclash-slim-rules@main/flclash-override
 jsDelivr 有缓存，修改后不会立刻生效，通常需要数小时。
 
 ## 已知问题
+
+### QUIC（UDP 443）处理
+
+脚本默认阻断目标 IP 不在中国大陆网段的 UDP 443 流量。多数节点（尤其是 Cloudflare 上的 vless over WebSocket）不支持 UDP 转发，若放行 QUIC，浏览器会尝试 HTTP/3 连接并长时间等待超时，表现为 Google 搜索卡住、页面回弹或无法打开。
+
+阻断后浏览器会立即回退 TCP，功能不受影响。
+
+若确认所用节点支持 UDP 转发，可删掉这一行以启用 QUIC：
+
+```javascript
+'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((RULE-SET,cn-ip)))),REJECT',
+```
 
 `RULE-SET,cn-ip,DIRECT` 这一条对 IP 形式的连接生效。Google Play 等应用下载时可能直接连接 IP，一旦该 IP 落在国内网段，会被判定为直连，导致下载失败（表现为全局模式正常、规则模式无法下载）。
 
