@@ -27,23 +27,33 @@
 
 ## DNS 策略（关键）
 
-国内 DNS 会对被墙域名返回污染地址，而且污染是**概率性**的——同一个域名有时返回真实 IP，有时返回伪造 IP。这会导致“这次能打开下次打不开”“这个搜索词能开换个词不行”之类的随机现象。
+分为两类，各走各的：
 
-脚本用 `nameserver-policy` 把 Google 系域名的解析固定到海外加密 DNS，通过代理查询：
+| 目标 | DNS | 原因 |
+| --- | --- | --- |
+| 国内域名（`rule-set:cn-domain` 命中） | 阿里 / 腾讯 DoH（直连） | 又快又准 |
+| 其余全部 | Google / Cloudflare DoH（经代理） | 加密查询不受污染 |
 
 ```javascript
+nameserver: [
+  'https://dns.google/dns-query#PROXY',
+  'https://cloudflare-dns.com/dns-query#PROXY',
+],
 'nameserver-policy': {
-  '+.google.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-  '+.google.com.hk': [同上],
-  '+.googleapis.com': [同上],
-  '+.gstatic.com': [同上],
-  ...
-}
+  'rule-set:cn-domain': [
+    'https://doh.pub/dns-query',
+    'https://dns.alidns.com/dns-query',
+  ],
+},
 ```
 
-加密查询不受污染影响，结果稳定。`#PROXY` 后缀表示经由 `PROXY` 策略组发出查询。
+为什么不能只用国内 DNS：GFW 的 DNS 污染是**概率性**的，同一个域名有时返回真实 IP，有时返回伪造 IP。表现为“这次能打开下次打不开”“历史记录打不开但重新搜一下又能开”。把境外域名交给国内 DNS，等于每次访问都在掷骰子。
 
-首次解析需要经过代理往返，可能多等一两秒，之后走 DNS 缓存。
+为什么不能全用海外 DNS：国内域名也就跟着绕代理查一遍，白白变慢。
+
+`proxy-server-nameserver` 与 `direct-nameserver` 单独指定为国内 DNS，用于解析节点域名和直连域名，避免启动时的循环依赖。
+
+首次解析境外域名需要经过代理往返，可能多等一两秒，之后走 DNS 缓存。
 
 ## 使用方法
 

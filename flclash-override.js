@@ -90,39 +90,22 @@ function main(config) {
       ipv6: false,
       'enhanced-mode': 'redir-host',
       'default-nameserver': ['223.5.5.5', '119.29.29.29'],
-      'nameserver-policy': {
-        '+.google.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.google.com.hk': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.googleapis.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.gstatic.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.youtube.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.googlevideo.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.googleusercontent.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-        '+.ggpht.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
-      },
+
+      // 默认：海外加密 DNS，经代理查询，不受污染影响
       nameserver: [
-        'https://doh.pub/dns-query',
-        'https://dns.alidns.com/dns-query',
-      ],
-      fallback: [
         'https://dns.google/dns-query#PROXY',
         'https://cloudflare-dns.com/dns-query#PROXY',
       ],
-      'fallback-filter': {
-        geoip: true,
-        'geoip-code': 'CN',
-        domain: [
-          '+.google.com',
-          '+.google.com.hk',
-          '+.google.cn',
-          '+.googleapis.com',
-          '+.gstatic.com',
-          '+.youtube.com',
-          '+.googleusercontent.com',
-          '+.ggpht.com',
-          '+.googlevideo.com',
+
+      // 例外：国内域名仍用国内 DNS，保证解析速度
+      'nameserver-policy': {
+        'rule-set:cn-domain': [
+          'https://doh.pub/dns-query',
+          'https://dns.alidns.com/dns-query',
         ],
       },
+
+      // 解析节点域名与直连域名，用国内 DNS，避免启动时的循环依赖
       'proxy-server-nameserver': [
         'https://dns.alidns.com/dns-query',
         'system',
