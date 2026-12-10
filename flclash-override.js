@@ -79,23 +79,11 @@ function main(config) {
       'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
       'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
       'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
-      'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((RULE-SET,cn-ip)))),REJECT',
       'DOMAIN-SUFFIX,opencode.ai,DIRECT',
       'RULE-SET,cn-domain,DIRECT',
       'RULE-SET,cn-ip,DIRECT,no-resolve',
       'MATCH,' + GROUP,
     ],
-
-    sniffer: {
-      enable: true,
-      'parse-pure-ip': true,
-      'override-destination': true,
-      sniff: {
-        TLS: { ports: [443, 8443] },
-        HTTP: { ports: [80, 8080, 8880] },
-        QUIC: { ports: [443, 8443] },
-      },
-    },
 
     dns: {
       enable: true,
