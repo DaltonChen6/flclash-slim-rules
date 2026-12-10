@@ -8,6 +8,7 @@
 - 只保留一个 `PROXY` 策略组，不做自动测速、故障转移、负载均衡
 - 国内域名与国内 IP 直连，其余流量全部走节点
 - 规则数据使用 MRS 二进制格式，体积约为同等文本规则的十分之一
+- **Google 系域名强制使用海外加密 DNS 解析，绕开间歇性 DNS 污染**
 - 关闭 IPv6、进程匹配、局域网共享等手机场景用不到的开关
 
 ## 规则逻辑
@@ -17,13 +18,32 @@
 | 顺序 | 规则 | 出口 | 作用 |
 | --- | --- | --- | --- |
 | 1-4 | `IP-CIDR` 本机与私有网段 | DIRECT | 访问路由器、局域网设备不绕代理 |
-| 5 | `AND` 拦截 UDP 443 | REJECT | 阻断境外 QUIC，让应用回退 TCP |
-| 6 | `DOMAIN-SUFFIX,opencode.ai` | DIRECT | 指定域名强制直连 |
-| 7 | `RULE-SET,cn-domain` | DIRECT | 国内域名直连 |
-| 8 | `RULE-SET,cn-ip` | DIRECT | 国内 IP 直连 |
-| 9 | `MATCH,PROXY` | PROXY | 其余全部走节点 |
+| 5 | `DOMAIN-SUFFIX,opencode.ai` | DIRECT | 指定域名强制直连 |
+| 6 | `RULE-SET,cn-domain` | DIRECT | 国内域名直连 |
+| 7 | `RULE-SET,cn-ip` | DIRECT | 国内 IP 直连 |
+| 8 | `MATCH,PROXY` | PROXY | 其余全部走节点 |
 
 规则数据来源：[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)，由 mihomo 官方团队维护，每日自动构建。
+
+## DNS 策略（关键）
+
+国内 DNS 会对被墙域名返回污染地址，而且污染是**概率性**的——同一个域名有时返回真实 IP，有时返回伪造 IP。这会导致“这次能打开下次打不开”“这个搜索词能开换个词不行”之类的随机现象。
+
+脚本用 `nameserver-policy` 把 Google 系域名的解析固定到海外加密 DNS，通过代理查询：
+
+```javascript
+'nameserver-policy': {
+  '+.google.com': ['https://dns.google/dns-query#PROXY', 'https://cloudflare-dns.com/dns-query#PROXY'],
+  '+.google.com.hk': [同上],
+  '+.googleapis.com': [同上],
+  '+.gstatic.com': [同上],
+  ...
+}
+```
+
+加密查询不受污染影响，结果稳定。`#PROXY` 后缀表示经由 `PROXY` 策略组发出查询。
+
+首次解析需要经过代理往返，可能多等一两秒，之后走 DNS 缓存。
 
 ## 使用方法
 
@@ -38,39 +58,15 @@ Raw 链接：
 https://raw.githubusercontent.com/DaltonChen6/flclash-slim-rules/main/flclash-override.js
 ```
 
-国内直连 `raw.githubusercontent.com` 可能不稳定，可改用 jsDelivr 镜像：
+国内直连 `raw.githubusercontent.com` 可能不稳定，可改用 jsDelivr 镜像（注意 jsDelivr 有缓存，更新有延迟，可把 `@main` 换成具体 commit 哈希避开）：
 
 ```
 https://cdn.jsdelivr.net/gh/DaltonChen6/flclash-slim-rules@main/flclash-override.js
 ```
 
-jsDelivr 有缓存，修改后不会立刻生效，通常需要数小时。
-
 ## 已知问题
 
-
-### DNS 污染与 SNI 嗅探
-
-部分国内 DNS 会对被墙域名返回污染地址，例如把 `www.gstatic.com` 解析到某个国内 IP。客户端拿到这个污染 IP 后再发起连接，`cn-ip` 会把它判定为国内地址并走直连，直连到一个并非目标服务器的地址，表现为页面加载失败、搜索结果弹回主页。
-
-脚本开启了 sniffer（`parse-pure-ip: true`、`override-destination: true`），会从 TLS 握手中提取真实域名（SNI），用域名重新匹配规则并发起连接，绕开污染 IP。这是保证 Google 系服务与 Play 商店正常工作的关键。
-
-如果关闭 sniffer，必须同时删掉 `cn-ip` 规则，否则会出现“全局模式正常、规则模式打不开”的现象。
-### QUIC（UDP 443）处理
-
-脚本默认阻断目标 IP 不在中国大陆网段的 UDP 443 流量。多数节点（尤其是 Cloudflare 上的 vless over WebSocket）不支持 UDP 转发，若放行 QUIC，浏览器会尝试 HTTP/3 连接并长时间等待超时，表现为 Google 搜索卡住、页面回弹或无法打开。
-
-阻断后浏览器会立即回退 TCP，功能不受影响。
-
-若确认所用节点支持 UDP 转发，可删掉这一行以启用 QUIC：
-
-```javascript
-'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((RULE-SET,cn-ip)))),REJECT',
-```
-
-`RULE-SET,cn-ip,DIRECT` 这一条对 IP 形式的连接生效。Google Play 等应用下载时可能直接连接 IP，一旦该 IP 落在国内网段，会被判定为直连，导致下载失败（表现为全局模式正常、规则模式无法下载）。
-
-遇到这种情况，删掉脚本 `rules` 中的这一行即可：
+`RULE-SET,cn-ip,DIRECT` 这一条对 IP 形式的连接生效。如果有应用下载时直连 IP，而该 IP 落在国内网段，会被判定为直连。遇到无法访问时，删掉脚本 `rules` 中的这一行即可：
 
 ```javascript
 'RULE-SET,cn-ip,DIRECT,no-resolve',
