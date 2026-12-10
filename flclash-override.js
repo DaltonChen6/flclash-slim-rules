@@ -100,30 +100,37 @@ function main(config) {
     dns: {
       enable: true,
       ipv6: false,
-      'enhanced-mode': 'fake-ip',
-      'fake-ip-range': '198.18.0.1/16',
-      'fake-ip-filter': [
-        'rule-set:cn-domain',
-        '*.lan',
-        '+.local',
-        'localhost.ptlogin2.qq.com',
-        'time.*.com',
-        'time.*.gov',
-        'ntp.*.com',
-        '+.pool.ntp.org',
-        'time.android.com',
-        '+.msftconnecttest.com',
-        '+.msftncsi.com',
-        '+.stun.*.*',
-        '+.stun.*.*.*',
-      ],
+      'enhanced-mode': 'redir-host',
       'default-nameserver': ['223.5.5.5', '119.29.29.29'],
       nameserver: [
-        'https://dns.alidns.com/dns-query',
         'https://doh.pub/dns-query',
+        'https://dns.alidns.com/dns-query',
       ],
-      'proxy-server-nameserver': ['https://dns.alidns.com/dns-query', 'system'],
-      'direct-nameserver': ['https://dns.alidns.com/dns-query', 'system'],
+      fallback: [
+        'https://dns.google/dns-query#PROXY',
+        'https://cloudflare-dns.com/dns-query#PROXY',
+      ],
+      'fallback-filter': {
+        geoip: true,
+        'geoip-code': 'CN',
+        domain: [
+          '+.google.com',
+          '+.googleapis.com',
+          '+.gstatic.com',
+          '+.youtube.com',
+          '+.googleusercontent.com',
+          '+.ggpht.com',
+          '+.googlevideo.com',
+        ],
+      },
+      'proxy-server-nameserver': [
+        'https://dns.alidns.com/dns-query',
+        'system',
+      ],
+      'direct-nameserver': [
+        'https://dns.alidns.com/dns-query',
+        'system',
+      ],
     },
   };
 }
