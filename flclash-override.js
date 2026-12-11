@@ -108,11 +108,11 @@ function main(config) {
       // 解析节点域名与直连域名，用国内 DNS，避免启动时的循环依赖
       'proxy-server-nameserver': [
         'https://dns.alidns.com/dns-query',
-        'system',
+        'https://doh.pub/dns-query',
       ],
       'direct-nameserver': [
         'https://dns.alidns.com/dns-query',
-        'system',
+        'https://doh.pub/dns-query',
       ],
     },
   };
