@@ -98,14 +98,22 @@ function main(config) {
 
     dns: {
       enable: true,
-      ipv6: true,
+      ipv6: false,
+      'ipv6-timeout': 100,
       'enhanced-mode': 'fake-ip',
       'fake-ip-range': '198.18.0.1/16',
+      'fake-ip-ttl': 1,
       'fake-ip-filter': [
         'rule-set:cn-domain',
         '*.lan',
         '+.local',
-        'localhost.ptlogin2.qq.com',
+        '*.localhost',
+        '*.intranet',
+        '*.test',
+        '+.stun.*.*',
+        '+.stun.*.*.*',
+        'stun.*.*',
+        'stun.*.*.*',
         'time.*.com',
         'time.*.gov',
         'ntp.*.com',
@@ -113,30 +121,35 @@ function main(config) {
         'time.android.com',
         '+.msftconnecttest.com',
         '+.msftncsi.com',
-        '+.stun.*.*',
-        '+.stun.*.*.*',
+        'localhost.ptlogin2.qq.com',
       ],
       'default-nameserver': ['223.5.5.5', '119.29.29.29'],
+      'cache-algorithm': 'arc',
+      'respect-rules': true,
+
+      // 境外域名：Cloudflare / Google 的 DoH，经代理查询
       nameserver: [
-        'https://1.12.12.12/dns-query',
-        'https://223.5.5.5/dns-query',
-        'https://223.6.6.6/dns-query',
+        'https://1.1.1.1/dns-query#PROXY',
+        'https://8.8.8.8/dns-query#PROXY',
       ],
+
+      // 国内域名：阿里 / 腾讯 DoH，直连查询
       'nameserver-policy': {
         'rule-set:cn-domain': [
-          'https://1.12.12.12/dns-query',
-          'https://223.5.5.5/dns-query',
-          'https://223.6.6.6/dns-query',
+          'https://dns.alidns.com/dns-query#DIRECT',
+          'https://doh.pub/dns-query#DIRECT',
         ],
       },
+
       'proxy-server-nameserver': [
-        'https://1.12.12.12/dns-query',
-        'https://doh.pub/dns-query',
+        'https://dns.alidns.com/dns-query#DIRECT',
+        'https://doh.pub/dns-query#DIRECT',
       ],
       'direct-nameserver': [
-        'https://1.12.12.12/dns-query',
-        'https://223.5.5.5/dns-query',
+        'https://dns.alidns.com/dns-query#DIRECT',
+        'https://doh.pub/dns-query#DIRECT',
       ],
+      'direct-nameserver-follow-policy': true,
     },
   };
 }
