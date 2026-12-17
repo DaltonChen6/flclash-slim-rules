@@ -88,7 +88,7 @@ function main(config) {
     sniffer: {
       enable: true,
       'parse-pure-ip': true,
-      'override-destination': true,
+      'override-destination': false,
       sniff: {
         TLS: { ports: [443, 8443] },
         HTTP: { ports: [80, 8080, 8880] },
@@ -98,32 +98,44 @@ function main(config) {
 
     dns: {
       enable: true,
-      ipv6: false,
-      'enhanced-mode': 'redir-host',
-      'default-nameserver': ['223.5.5.5', '119.29.29.29'],
-
-      // 默认：海外加密 DNS，经代理查询，不受污染影响
-      nameserver: [
-        'https://dns.google/dns-query#PROXY',
-        'https://cloudflare-dns.com/dns-query#PROXY',
+      ipv6: true,
+      'enhanced-mode': 'fake-ip',
+      'fake-ip-range': '198.18.0.1/16',
+      'fake-ip-filter': [
+        'rule-set:cn-domain',
+        '*.lan',
+        '+.local',
+        'localhost.ptlogin2.qq.com',
+        'time.*.com',
+        'time.*.gov',
+        'ntp.*.com',
+        '+.pool.ntp.org',
+        'time.android.com',
+        '+.msftconnecttest.com',
+        '+.msftncsi.com',
+        '+.stun.*.*',
+        '+.stun.*.*.*',
       ],
-
-      // 例外：国内域名仍用国内 DNS，保证解析速度
+      'default-nameserver': ['223.5.5.5', '119.29.29.29'],
+      nameserver: [
+        'https://1.12.12.12/dns-query',
+        'https://223.5.5.5/dns-query',
+        'https://223.6.6.6/dns-query',
+      ],
       'nameserver-policy': {
         'rule-set:cn-domain': [
-          'https://doh.pub/dns-query',
-          'https://dns.alidns.com/dns-query',
+          'https://1.12.12.12/dns-query',
+          'https://223.5.5.5/dns-query',
+          'https://223.6.6.6/dns-query',
         ],
       },
-
-      // 解析节点域名与直连域名，用国内 DNS，避免启动时的循环依赖
       'proxy-server-nameserver': [
-        'https://dns.alidns.com/dns-query',
+        'https://1.12.12.12/dns-query',
         'https://doh.pub/dns-query',
       ],
       'direct-nameserver': [
-        'https://dns.alidns.com/dns-query',
-        'https://doh.pub/dns-query',
+        'https://1.12.12.12/dns-query',
+        'https://223.5.5.5/dns-query',
       ],
     },
   };
