@@ -80,6 +80,15 @@ function main(config) {
       'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
       'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
       'DOMAIN-SUFFIX,opencode.ai,DIRECT',
+      // 国际版 B 站（Bilibili TV）直连
+      'DOMAIN-SUFFIX,bilibili.tv,DIRECT',
+      'DOMAIN-SUFFIX,biliintl.com,DIRECT',
+      'DOMAIN-SUFFIX,biliintl.co,DIRECT',
+      'DOMAIN-SUFFIX,bstarstatic.com,DIRECT',
+      'DOMAIN,p-bstarstatic.akamaized.net,DIRECT',
+      'DOMAIN,upos-bstar-mirrorakam.akamaized.net,DIRECT',
+      'DOMAIN,upos-bstar1-mirrorakam.akamaized.net,DIRECT',
+
       'RULE-SET,cn-domain,DIRECT',
       'RULE-SET,cn-ip,DIRECT,no-resolve',
       'MATCH,' + GROUP,
