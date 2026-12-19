@@ -90,6 +90,10 @@ function main(config) {
       'DOMAIN,upos-bstar-mirrorakam.akamaized.net,DIRECT',
       'DOMAIN,upos-bstar1-mirrorakam.akamaized.net,DIRECT',
 
+      // Google 中国域名走代理（走直连会让 Play 以为客户端在大陆，分配国内 CDN）
+      'DOMAIN-SUFFIX,googleapis.cn,PROXY',
+      'DOMAIN-SUFFIX,google.cn,PROXY',
+      'DOMAIN-SUFFIX,gstatic.cn,PROXY',
       'RULE-SET,cn-domain,DIRECT',
       'RULE-SET,cn-ip,DIRECT,no-resolve',
       'MATCH,' + GROUP,
