@@ -79,6 +79,7 @@ function main(config) {
       'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
       'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
       'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
+      'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((RULE-SET,cn-ip)))),REJECT',
       'DOMAIN-SUFFIX,opencode.ai,DIRECT',
       // 国际版 B 站（Bilibili TV）直连
       'DOMAIN-SUFFIX,bilibili.tv,DIRECT',
@@ -134,7 +135,7 @@ function main(config) {
       ],
       'default-nameserver': ['223.5.5.5', '119.29.29.29'],
       'cache-algorithm': 'arc',
-      'respect-rules': true,
+      'respect-rules': false,
 
       // 境外域名：Cloudflare / Google 的 DoH，经代理查询
       nameserver: [
