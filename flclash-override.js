@@ -72,6 +72,13 @@ function main(config) {
       },
     ],
 
+    hosts: {
+      ...(config.hosts || {}),
+      // Google Play 下载 CDN：部分 host 的 DNS 被指到国内 GGC 节点，连不上
+      // 统一指向可用的 Google 边缘 IP
+      '*.xn--ngstr-lra8j.com': '74.125.106.2',
+    },
+
     'rule-providers': buildProviders(),
 
     rules: [
